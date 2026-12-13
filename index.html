@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOTE AL INSTANTE — SM Company</title>
+  <style>
+    :root {
+      --bg: #0a0d12;
+      --surface: #121722;
+      --surface-2: #192030;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f4f6fa;
+      --muted: #98a2b6;
+      --save: #34d399;
+      --daily: #38bdf8;
+      --fun: #f59e0b;
+      --warn: #f87171;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(52, 211, 153, 0.13), transparent 45%),
+        radial-gradient(circle at 88% 88%, rgba(56, 189, 248, 0.12), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+      animation: appIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes appIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--save);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-chip {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-chip:hover {
+      background: #212a3e;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-chip:active {
+      transform: scale(0.96);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .amount-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s ease;
+    }
+
+    .amount-card:focus-within {
+      border-color: var(--save);
+    }
+
+    .amount-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .quick-fills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .q-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .q-btn:hover {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .symbol {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    input[type="number"] {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    #totalInput {
+      width: 100%;
+      font-size: 1.85rem;
+      font-weight: 900;
+    }
+
+    .pct-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .pct-status.ok {
+      color: var(--save);
+      font-weight: 700;
+    }
+
+    .pct-status.bad {
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    .buckets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 500px) {
+      .buckets {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bucket {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .bucket::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .bucket.save::before { background: var(--save); }
+    .bucket.daily::before { background: var(--daily); }
+    .bucket.fun::before { background: var(--fun); }
+
+    .bucket-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .bucket-amount {
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      transition: transform 0.18s ease;
+    }
+
+    .bucket-amount.pop {
+      transform: scale(1.05);
+    }
+
+    .pct-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10, 13, 18, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 9px;
+    }
+
+    .pct-box span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .pct-input {
+      width: 52px;
+      text-align: right;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .visual-split {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: rgba(255, 255, 255, 0.06);
+      margin-bottom: 12px;
+    }
+
+    .seg-save { background: var(--save); transition: width 0.3s ease; }
+    .seg-daily { background: var(--daily); transition: width 0.3s ease; }
+    .seg-fun { background: var(--fun); transition: width 0.3s ease; }
+
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--daily);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Bote al Instante">
+    <div class="header">
+      <div>
+        <span class="tag">SM Company · App Única #2</span>
+        <h1>BOTE AL INSTANTE</h1>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn-chip" id="soundBtn" aria-pressed="true">🔊 Sonido</button>
+      </div>
+    </div>
+
+    <p class="subtitle">Mete lo que te entra y repártelo al instante en tus botes fijos.</p>
+
+    <div class="amount-card">
+      <div class="amount-top">
+        <label for="totalInput">Ingreso o dinero a repartir</label>
+        <div class="quick-fills">
+          <button type="button" class="q-btn" data-add="10">+10 €</button>
+          <button type="button" class="q-btn" data-add="25">+25 €</button>
+          <button type="button" class="q-btn" data-add="50">+50 €</button>
+          <button type="button" class="q-btn" data-add="100">+100 €</button>
+        </div>
+      </div>
+      <div class="input-row">
+        <span class="symbol">€</span>
+        <input type="number" id="totalInput" min="0" step="any" placeholder="0" inputmode="decimal" />
+      </div>
+    </div>
+
+    <div class="pct-bar">
+      <span>Reparto por porcentajes</span>
+      <span class="pct-status ok" id="pctStatus">Total: 100%</span>
+    </div>
+
+    <div class="buckets">
+      <div class="bucket save">
+        <div class="bucket-name">Ahorro / Meta</div>
+        <div class="bucket-amount" id="amtSave">0,00 €</div>
+        <div class="pct-box">
+          <span>%</span>
+          <input type="number" class="pct-input" id="pctSave" min="0" max="100" step="1" />
+        </div>
+      </div>
+
+      <div class="bucket daily">
+        <div class="bucket-name">Día a Día</div>
+        <div class="bucket-amount" id="amtDaily">0,00 €</div>
+        <div class="pct-box">
+          <span>%</span>
+          <input type="number" class="pct-input" id="pctDaily" min="0" max="100" step="1" />
+        </div>
+      </div>
+
+      <div class="bucket fun">
+        <div class="bucket-name">Capricho / Libre</div>
+        <div class="bucket-amount" id="amtFun">0,00 €</div>
+        <div class="pct-box">
+          <span>%</span>
+          <input type="number" class="pct-input" id="pctFun" min="0" max="100" step="1" />
+        </div>
+      </div>
+    </div>
+
+    <div class="visual-split" aria-hidden="true">
+      <div class="seg-save" id="segSave" style="width: 50%;"></div>
+      <div class="seg-daily" id="segDaily" style="width: 30%;"></div>
+      <div class="seg-fun" id="segFun" style="width: 20%;"></div>
+    </div>
+
+    <div class="footer-note">
+      <span>Porcentajes guardados automáticamente en el navegador</span>
+      <button type="button" class="reset-link" id="resetPctBtn">Restablecer 50 / 30 / 20</button>
+    </div>
+  </main>
+
+  <script>
+    const KEY = "sm_bote_instante_v1";
+    const totalInput = document.getElementById("totalInput");
+    const pctSave = document.getElementById("pctSave");
+    const pctDaily = document.getElementById("pctDaily");
+    const pctFun = document.getElementById("pctFun");
+    const amtSave = document.getElementById("amtSave");
+    const amtDaily = document.getElementById("amtDaily");
+    const amtFun = document.getElementById("amtFun");
+    const segSave = document.getElementById("segSave");
+    const segDaily = document.getElementById("segDaily");
+    const segFun = document.getElementById("segFun");
+    const pctStatus = document.getElementById("pctStatus");
+    const soundBtn = document.getElementById("soundBtn");
+    const resetPctBtn = document.getElementById("resetPctBtn");
+    const quickBtns = document.querySelectorAll(".q-btn");
+
+    let cfg = {
+      total: 100,
+      save: 50,
+      daily: 30,
+      fun: 20,
+      sound: true
+    };
+
+    let ctx = null;
+    let lastTick = 0;
+
+    function chime(freq = 640) {
+      if (!cfg.sound) return;
+      const now = performance.now();
+      if (now - lastTick < 65) return;
+      lastTick = now;
+      try {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          ctx = new AC();
+        }
+        if (ctx.state === "suspended") ctx.resume();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, ctx.currentTime + 0.06);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.075);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.08);
+      } catch (_) {}
+    }
+
+    function fmtEur(v) {
+      return `${Number(v).toLocaleString("es-ES", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })} €`;
+    }
+
+    function loadCfg() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (saved) cfg = { ...cfg, ...saved };
+      } catch (_) {}
+      totalInput.value = cfg.total;
+      pctSave.value = cfg.save;
+      pctDaily.value = cfg.daily;
+      pctFun.value = cfg.fun;
+      updateSoundUI();
+    }
+
+    function saveCfg() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(cfg));
+      } catch (_) {}
+    }
+
+    function updateSoundUI() {
+      soundBtn.textContent = cfg.sound ? "🔊 Sonido" : "🔇 Mute";
+      soundBtn.setAttribute("aria-pressed", String(cfg.sound));
+    }
+
+    function render(play = false) {
+      const total = Math.max(0, parseFloat(totalInput.value) || 0);
+      const s = Math.max(0, parseFloat(pctSave.value) || 0);
+      const d = Math.max(0, parseFloat(pctDaily.value) || 0);
+      const f = Math.max(0, parseFloat(pctFun.value) || 0);
+
+      cfg.total = total;
+      cfg.save = s;
+      cfg.daily = d;
+      cfg.fun = f;
+      saveCfg();
+
+      const sum = s + d + f;
+      pctStatus.textContent = `Total: ${sum}%`;
+      pctStatus.className = `pct-status ${Math.abs(sum - 100) < 0.01 ? "ok" : "bad"}`;
+
+      amtSave.textContent = fmtEur(total * (s / 100));
+      amtDaily.textContent = fmtEur(total * (d / 100));
+      amtFun.textContent = fmtEur(total * (f / 100));
+
+      const barBase = sum > 0 ? sum : 100;
+      segSave.style.width = `${(s / barBase) * 100}%`;
+      segDaily.style.width = `${(d / barBase) * 100}%`;
+      segFun.style.width = `${(f / barBase) * 100}%`;
+
+      [amtSave, amtDaily, amtFun].forEach((el) => {
+        el.classList.remove("pop");
+        void el.offsetWidth;
+        el.classList.add("pop");
+      });
+
+      if (play) chime(Math.abs(sum - 100) < 0.01 ? 680 : 420);
+    }
+
+    [totalInput, pctSave, pctDaily, pctFun].forEach((inp) => {
+      inp.addEventListener("input", () => render(true));
+    });
+
+    quickBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const add = parseFloat(btn.dataset.add) || 0;
+        const cur = Math.max(0, parseFloat(totalInput.value) || 0);
+        totalInput.value = cur + add;
+        render(true);
+      });
+    });
+
+    resetPctBtn.addEventListener("click", () => {
+      pctSave.value = 50;
+      pctDaily.value = 30;
+      pctFun.value = 20;
+      render(true);
+    });
+
+    soundBtn.addEventListener("click", () => {
+      cfg.sound = !cfg.sound;
+      updateSoundUI();
+      saveCfg();
+      if (cfg.sound) chime(720);
+    });
+
+    loadCfg();
+    render(false);
+  </script>
+</body>
+</html>
